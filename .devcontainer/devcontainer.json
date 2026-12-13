@@ -5,7 +5,10 @@
     "ghcr.io/devcontainers/features/terraform:1": {
       "version": "1.9.8"
     },
-    "ghcr.io/devcontainers/features/aws-cli:1": {}
+    "ghcr.io/devcontainers/features/aws-cli:1": {},
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "moby": false
+    }    
   },
   "postCreateCommand": "python -m unittest discover -s tests -v",
   "customizations": {
