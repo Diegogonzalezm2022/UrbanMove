@@ -8,8 +8,9 @@
     "ghcr.io/devcontainers/features/aws-cli:1": {},
     "ghcr.io/devcontainers/features/docker-in-docker:2": {
       "moby": false
-    }    
+    }
   },
+  "forwardPorts": [4566],
   "postCreateCommand": "python -m unittest discover -s tests -v",
   "customizations": {
     "vscode": {

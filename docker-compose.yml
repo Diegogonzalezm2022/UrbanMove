@@ -1,0 +1,49 @@
+name: urbanmove
+
+x-aws-env: &aws-env
+  AWS_ENDPOINT_URL: http://ministack:4566
+  AWS_DEFAULT_REGION: us-east-1
+  AWS_ACCESS_KEY_ID: test
+  AWS_SECRET_ACCESS_KEY: test
+  LOG_LEVEL: INFO
+
+x-service-defaults: &service-defaults
+  restart: unless-stopped
+  depends_on:
+    ministack:
+      condition: service_healthy
+
+services:
+  ministack:
+    image: ministackorg/ministack:1.5.45
+    ports: ["4566:4566"]
+    environment:
+      LAMBDA_EXECUTOR: docker
+      LAMBDA_STRICT: "1"
+      DOCKER_NETWORK: urbanmove_default
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  identity:
+    <<: *service-defaults
+    build: { context: ., dockerfile: services/identity/Dockerfile }
+    environment: { <<: *aws-env, SERVICE_NAME: identity }
+    ports: ["8001:8000"]
+
+  profiles:
+    <<: *service-defaults
+    build: { context: ., dockerfile: services/profiles/Dockerfile }
+    environment: { <<: *aws-env, SERVICE_NAME: profiles }
+    ports: ["8002:8000"]
+
+  reservations:
+    <<: *service-defaults
+    build: { context: ., dockerfile: services/reservations/Dockerfile }
+    environment: { <<: *aws-env, SERVICE_NAME: reservations }
+    ports: ["8003:8000"]
+
+  rides:
+    <<: *service-defaults
+    build: { context: ., dockerfile: services/rides/Dockerfile }
+    environment: { <<: *aws-env, SERVICE_NAME: rides }
+    ports: ["8004:8000"]
