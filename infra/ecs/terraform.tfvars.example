@@ -1,0 +1,6 @@
+aws_region         = "us-east-1"
+project_name       = "urbanmove"
+ministack_endpoint = "http://localhost:4566"
+ministack_task_endpoint = "http://ministack:4566"
+desired_count      = 1
+image_tag          = "dev"

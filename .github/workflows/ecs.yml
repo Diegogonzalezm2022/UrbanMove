@@ -1,0 +1,39 @@
+name: ECS infrastructure
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/ecs.yml"
+      - "docker-compose.yml"
+      - "infra/ecs/**"
+      - "scripts/deploy-ecs-ministack.sh"
+      - "services/**/Dockerfile"
+  push:
+    paths:
+      - ".github/workflows/ecs.yml"
+      - "docker-compose.yml"
+      - "infra/ecs/**"
+      - "scripts/deploy-ecs-ministack.sh"
+      - "services/**/Dockerfile"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+      - name: Check Terraform formatting
+        run: terraform fmt -check -recursive infra/ecs
+      - name: Validate Compose configuration
+        run: docker compose config --quiet
+      - name: Initialize ECS Terraform without a backend
+        run: terraform -chdir=infra/ecs init -backend=false
+      - name: Validate ECS Terraform
+        run: terraform -chdir=infra/ecs validate
+      - name: Check deployment script syntax
+        run: bash -n scripts/deploy-ecs-ministack.sh

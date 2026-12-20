@@ -1,49 +1,58 @@
 name: urbanmove
 
-x-aws-env: &aws-env
-  AWS_ENDPOINT_URL: http://ministack:4566
-  AWS_DEFAULT_REGION: us-east-1
-  AWS_ACCESS_KEY_ID: test
-  AWS_SECRET_ACCESS_KEY: test
-  LOG_LEVEL: INFO
+networks:
+  urbanmove:
+    name: urbanmove_default
 
-x-service-defaults: &service-defaults
-  restart: unless-stopped
-  depends_on:
-    ministack:
-      condition: service_healthy
+volumes:
+  ministack-state:
 
 services:
   ministack:
     image: ministackorg/ministack:1.5.45
-    ports: ["4566:4566"]
+    ports:
+      - "4566:4566"
     environment:
+      AWS_DEFAULT_REGION: us-east-1
       LAMBDA_EXECUTOR: docker
       LAMBDA_STRICT: "1"
       DOCKER_NETWORK: urbanmove_default
+      PERSIST_STATE: "1"
+      STATE_DIR: /data/ministack-state
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+      - ministack-state:/data
+    networks:
+      - urbanmove
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4566', timeout=2)"
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
 
   identity:
-    <<: *service-defaults
+    profiles: ["images"]
     build: { context: ., dockerfile: services/identity/Dockerfile }
-    environment: { <<: *aws-env, SERVICE_NAME: identity }
-    ports: ["8001:8000"]
+    image: urbanmove/identity:dev
+    networks: [urbanmove]
 
   profiles:
-    <<: *service-defaults
+    profiles: ["images"]
     build: { context: ., dockerfile: services/profiles/Dockerfile }
-    environment: { <<: *aws-env, SERVICE_NAME: profiles }
-    ports: ["8002:8000"]
+    image: urbanmove/profiles:dev
+    networks: [urbanmove]
 
   reservations:
-    <<: *service-defaults
+    profiles: ["images"]
     build: { context: ., dockerfile: services/reservations/Dockerfile }
-    environment: { <<: *aws-env, SERVICE_NAME: reservations }
-    ports: ["8003:8000"]
+    image: urbanmove/reservations:dev
+    networks: [urbanmove]
 
   rides:
-    <<: *service-defaults
+    profiles: ["images"]
     build: { context: ., dockerfile: services/rides/Dockerfile }
-    environment: { <<: *aws-env, SERVICE_NAME: rides }
-    ports: ["8004:8000"]
+    image: urbanmove/rides:dev
+    networks: [urbanmove]
