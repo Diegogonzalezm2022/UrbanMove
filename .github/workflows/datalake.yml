@@ -36,8 +36,8 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Check Terraform formatting
         run: terraform fmt -check -recursive infra/datalake
-      - name: Validate devcontainer Compose configuration
-        run: docker compose -f .devcontainer/compose.yaml config --quiet
+      - name: Validate devcontainer configuration
+        run: python -m json.tool .devcontainer/devcontainer.json > /dev/null
       - name: Initialize Terraform without a backend
         run: terraform -chdir=infra/datalake init -backend=false
       - name: Validate Terraform
