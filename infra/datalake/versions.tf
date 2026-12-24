@@ -20,10 +20,9 @@ provider "aws" {
   secret_key                  = var.ministack_endpoint == null ? null : "test"
   skip_credentials_validation = var.ministack_endpoint != null
   skip_metadata_api_check     = var.ministack_endpoint != null
-  # Glue builds tag ARNs with the account ID. MiniStack exposes that ID through
-  # STS, so it must be requested instead of producing an ARN with an empty
-  # account segment (glue:region::database/...).
-  skip_requesting_account_id = false
+  # MiniStack exposes an account ID through STS, which is needed by Glue tag
+  # handling. CI validation has no AWS credentials, so it must not query STS.
+  skip_requesting_account_id = var.ministack_endpoint == null
   s3_use_path_style          = var.ministack_endpoint != null
 
   endpoints {
