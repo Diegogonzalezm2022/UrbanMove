@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://urbanmove.example/schemas/analytics-event-1.0.json",
+  "title": "UrbanMove analytics domain event",
+  "description": "Canonical event carried in the detail member of an EventBridge event.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "timestamp",
+    "source",
+    "event_type",
+    "schema_version",
+    "correlation_id",
+    "data"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,62}$",
+      "description": "Stable producer service identifier, for example rides or reservations."
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "UserRegistered",
+        "VehiclePurchased",
+        "VehicleReserved",
+        "ReservationCancelled",
+        "ReservationExpired",
+        "RideStarted",
+        "RideFinished",
+        "VehicleBatteryLow",
+        "VehicleWithdrawnForMaintenance",
+        "VehicleReturnedToService",
+        "DemandHotspotDetected",
+        "RelocationOrderCreated",
+        "RelocationOrderCompleted"
+      ]
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "correlation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "data": {
+      "type": "object",
+      "description": "Event-type-specific business payload; the source service owns its schema."
+    }
+  }
+}
